@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Live Crypto Chain Reaction Tool</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #0f172a;
+      color: #e5e7eb;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+    .card {
+      background: #020617;
+      padding: 20px;
+      border-radius: 12px;
+      width: 360px;
+      box-shadow: 0 0 20px rgba(0,0,0,0.5);
+    }
+    h2 { text-align: center; }
+    button {
+      width: 100%;
+      padding: 10px;
+      margin-top: 10px;
+      border: none;
+      border-radius: 8px;
+      background: #22c55e;
+      font-size: 16px;
+      cursor: pointer;
+    }
+    .box {
+      margin-top: 10px;
+      padding: 10px;
+      border-radius: 8px;
+      background: #111827;
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2>Crypto Chain Reaction</h2>
+    <button onclick="loadData()">Fetch Live BTC Data</button>
+
+    <div class="box" id="live">Live data yahan dikhega</div>
+    <div class="box" id="result">Prediction yahan aayegi</div>
+  </div>
+
+  <script>
+    async function loadData() {
+      document.getElementById("live").innerHTML = "Loading...";
+      document.getElementById("result").innerHTML = "";
+
+      try {
+        const url = "https://api.coingecko.com/api/v3/coins/bitcoin?localization=false&tickers=false&market_data=true&community_data=false&developer_data=false&sparkline=false";
+        const res = await fetch(url);
+        const data = await res.json();
+
+        let price = data.market_data.current_price.usd;
+        let priceChange = data.market_data.price_change_percentage_24h;
+        let volume = data.market_data.total_volume.usd;
+        let volumeChange = data.market_data.price_change_percentage_24h_in_currency?.usd || priceChange;
+
+        document.getElementById("live").innerHTML = `
+          <b>BTC Price:</b> $${price}<br>
+          <b>24h Change:</b> ${priceChange.toFixed(2)}%<br>
+          <b>Volume:</b> $${(volume/1e9).toFixed(2)}B
+        `;
+
+        // Chain Reaction Logic
+        let score = 0;
+        score += priceChange * 2;
+        score += volumeChange * 0.5;
+
+        let sentiment = "Neutral";
+        let strength = "Weak";
+        let range = "±0.5%";
+
+        if (score > 10) {
+          sentiment = "Bullish";
+          strength = "Strong";
+          range = "+2% to +5% (Altcoins likely pump)";
+        } else if (score > 4) {
+          sentiment = "Bullish";
+          strength = "Medium";
+          range = "+1% to +2%";
+        } else if (score < -10) {
+          sentiment = "Bearish";
+          strength = "Strong";
+          range = "-2% to -5% (Altcoins may dump)";
+        } else if (score < -4) {
+          sentiment = "Bearish";
+          strength = "Medium";
+          range = "-1% to -2%";
+        }
+
+        document.getElementById("result").innerHTML = `
+          <b>Score:</b> ${score.toFixed(2)}<br>
+          <b>Market Sentiment:</b> ${sentiment}<br>
+          <b>Chain Reaction:</b> ${strength}<br>
+          <b>Expected Move:</b> ${range}
+        `;
+      } catch (e) {
+        document.getElementById("live").innerHTML = "API Error / Network Issue";
+      }
+    }
+  </script>
+</body>
+</html>
